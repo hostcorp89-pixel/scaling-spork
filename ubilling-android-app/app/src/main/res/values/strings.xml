@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Ubilling App</string>
+    <string name="title_activity_main">Ubilling App</string>
+    <string name="login_hint">Введите логин</string>
+    <string name="password_hint">Введите пароль</string>
+    <string name="login_button">Войти</string>
+    <string name="logout_button">Выйти</string>
+    <string name="balance_label">Баланс:</string>
+    <string name="account_status">Статус аккаунта:</string>
+    <string name="tariff_label">Тариф:</string>
+    <string name="traffic_label">Трафик:</string>
+    <string name="contract_label">Договор:</string>
+    <string name="error_login">Неверный логин или пароль</string>
+    <string name="loading">Загрузка...</string>
+    <string name="error_network">Ошибка сети</string>
+    <string name="push_notification_title">Уведомление от провайдера</string>
+    <string name="push_notification_channel_name">Уведомления</string>
+    <string name="push_notification_channel_description">Уведомления от интернет-провайдера</string>
+</resources>
