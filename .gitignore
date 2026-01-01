@@ -1,14 +1,43 @@
 ```
-# Gradle
-.gradle/
+# Android build artifacts
+*.apk
+*.aar
+*.dex
+
+# Android build directories
 build/
-dist/
-target/
+.gradle/
+captures/
 
-# Wrapper JAR (generated)
-ubilling-android-app/gradle/wrapper/gradle-wrapper.jar
+# Android local configuration file (sdk path, etc)
+local.properties
 
-# Gradle wrapper scripts
-ubilling-android-app/gradlew
-ubilling-android-app/gradlew.bat
+# Android generated files
+gen/
+bin/
+obj/
+
+# Log Files
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Keystore
+*.keystore
+*.jks
+
+# Local configuration properties
+local.properties
+
+# Environment files
+.env
+.env.local
+.env.*
+
+# OS generated files
+.DS_Store
+Thumbs.db
 ```

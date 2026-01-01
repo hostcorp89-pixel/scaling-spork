@@ -136,6 +136,208 @@ class UbillingApi {
             null
         }
     }
+    
+    fun getUserTickets(login: String, password: String): String? {
+        return try {
+            val passwordHash = md5Hash(password)
+            val url = "$BASE_URL/?xmlagent=true&tickets=true&uberlogin=$login&uberpassword=$passwordHash"
+            
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", "Ubilling Android App")
+            connection.connectTimeout = 10000
+            connection.readTimeout = 10000
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val response = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var line: String?
+                while (reader.readLine().also { line = it } != null) {
+                    response.append(line)
+                }
+                reader.close()
+
+                if (!response.toString().contains("ERROR_WRONG_UBERAUTH")) {
+                    response.toString()
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Get user tickets error: ${e.message}")
+            null
+        }
+    }
+    
+    fun getTariffList(login: String, password: String): String? {
+        return try {
+            val passwordHash = md5Hash(password)
+            val url = "$BASE_URL/?xmlagent=true&tariffs=true&uberlogin=$login&uberpassword=$passwordHash"
+            
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", "Ubilling Android App")
+            connection.connectTimeout = 10000
+            connection.readTimeout = 10000
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val response = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var line: String?
+                while (reader.readLine().also { line = it } != null) {
+                    response.append(line)
+                }
+                reader.close()
+
+                if (!response.toString().contains("ERROR_WRONG_UBERAUTH")) {
+                    response.toString()
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Get tariff list error: ${e.message}")
+            null
+        }
+    }
+    
+    fun changeTariff(login: String, password: String, tariffId: String): Boolean {
+        return try {
+            val passwordHash = md5Hash(password)
+            val url = "$BASE_URL/?xmlagent=true&changetariff=true&tariffid=$tariffId&uberlogin=$login&uberpassword=$passwordHash"
+            
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", "Ubilling Android App")
+            connection.connectTimeout = 10000
+            connection.readTimeout = 10000
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val response = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var line: String?
+                while (reader.readLine().also { line = it } != null) {
+                    response.append(line)
+                }
+                reader.close()
+
+                !response.toString().contains("ERROR")
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Change tariff error: ${e.message}")
+            false
+        }
+    }
+    
+    fun getConsumptionGraph(login: String, password: String): String? {
+        return try {
+            val passwordHash = md5Hash(password)
+            val url = "$BASE_URL/?xmlagent=true&consumption=true&uberlogin=$login&uberpassword=$passwordHash"
+            
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", "Ubilling Android App")
+            connection.connectTimeout = 10000
+            connection.readTimeout = 10000
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val response = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var line: String?
+                while (reader.readLine().also { line = it } != null) {
+                    response.append(line)
+                }
+                reader.close()
+
+                if (!response.toString().contains("ERROR_WRONG_UBERAUTH")) {
+                    response.toString()
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Get consumption graph error: ${e.message}")
+            null
+        }
+    }
+    
+    fun makePayment(login: String, password: String, amount: String): Boolean {
+        return try {
+            val passwordHash = md5Hash(password)
+            val url = "$BASE_URL/?xmlagent=true&makepayment=true&amount=$amount&uberlogin=$login&uberpassword=$passwordHash"
+            
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", "Ubilling Android App")
+            connection.connectTimeout = 10000
+            connection.readTimeout = 10000
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val response = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var line: String?
+                while (reader.readLine().also { line = it } != null) {
+                    response.append(line)
+                }
+                reader.close()
+
+                !response.toString().contains("ERROR")
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Make payment error: ${e.message}")
+            false
+        }
+    }
+    
+    fun getUserNotifications(login: String, password: String): String? {
+        return try {
+            val passwordHash = md5Hash(password)
+            val url = "$BASE_URL/?xmlagent=true&notifications=true&uberlogin=$login&uberpassword=$passwordHash"
+            
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("User-Agent", "Ubilling Android App")
+            connection.connectTimeout = 10000
+            connection.readTimeout = 10000
+
+            val responseCode = connection.responseCode
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                val response = StringBuilder()
+                val reader = BufferedReader(InputStreamReader(connection.inputStream))
+                var line: String?
+                while (reader.readLine().also { line = it } != null) {
+                    response.append(line)
+                }
+                reader.close()
+
+                if (!response.toString().contains("ERROR_WRONG_UBERAUTH")) {
+                    response.toString()
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Get user notifications error: ${e.message}")
+            null
+        }
+    }
 
     private fun parseUserData(xmlResponse: String): UserData {
         val userData = UserData()

@@ -15,6 +15,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var passwordInput: TextInputEditText
     private lateinit var loginButton: Button
     private lateinit var logoutButton: Button
+    private lateinit var paymentsButton: Button
+    private lateinit var ticketsButton: Button
+    private lateinit var profileButton: Button
+    private lateinit var changeTariffButton: Button
     private lateinit var loginLayout: LinearLayout
     private lateinit var mainContent: LinearLayout
     private lateinit var progressBar: ProgressBar
@@ -41,6 +45,10 @@ class MainActivity : AppCompatActivity() {
         passwordInput = findViewById(R.id.password_input)
         loginButton = findViewById(R.id.login_button)
         logoutButton = findViewById(R.id.logout_button)
+        paymentsButton = findViewById(R.id.payments_button)
+        ticketsButton = findViewById(R.id.tickets_button)
+        profileButton = findViewById(R.id.profile_button)
+        changeTariffButton = findViewById(R.id.change_tariff_button)
         loginLayout = findViewById(R.id.login_layout)
         mainContent = findViewById(R.id.main_content)
         progressBar = findViewById(R.id.progress_bar)
@@ -67,6 +75,35 @@ class MainActivity : AppCompatActivity() {
 
         logoutButton.setOnClickListener {
             performLogout()
+        }
+        
+        paymentsButton.setOnClickListener {
+            if (isLoggedIn) {
+                val intent = Intent(this, PaymentsHistoryActivity::class.java)
+                intent.putExtra("login", loginInput.text.toString())
+                intent.putExtra("password", passwordInput.text.toString())
+                startActivity(intent)
+            }
+        }
+        
+        ticketsButton.setOnClickListener {
+            if (isLoggedIn) {
+                Toast.makeText(this, "Функция тикетов в разработке", Toast.LENGTH_SHORT).show()
+            }
+        }
+        
+        profileButton.setOnClickListener {
+            if (isLoggedIn) {
+                val intent = Intent(this, AccountDetailsActivity::class.java)
+                intent.putExtra("user_data", currentUserData)
+                startActivity(intent)
+            }
+        }
+        
+        changeTariffButton.setOnClickListener {
+            if (isLoggedIn) {
+                Toast.makeText(this, "Функция смены тарифа в разработке", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -134,6 +171,11 @@ class MainActivity : AppCompatActivity() {
     private fun showMainContent() {
         loginLayout.visibility = View.GONE
         mainContent.visibility = View.VISIBLE
+        paymentsButton.visibility = View.VISIBLE
+        ticketsButton.visibility = View.VISIBLE
+        profileButton.visibility = View.VISIBLE
+        changeTariffButton.visibility = View.VISIBLE
+        logoutButton.visibility = View.VISIBLE
         isLoggedIn = true
     }
 
