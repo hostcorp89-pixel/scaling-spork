@@ -100,6 +100,30 @@ The backend provides the following endpoints:
 - All API requests are proxied through the backend
 - HTTPS is required for production
 
+## Android Application
+
+The project also includes an Android application that wraps the web interface using WebView. This allows users to access their iG26 account through a native Android app.
+
+### Android App Features
+
+- Full access to iG26 personal account functionality
+- WebView-based interface for the web application
+- JavaScript and DOM storage enabled
+- Responsive design that works on mobile devices
+- Back button navigation support
+
+### Building the Android App
+
+1. Navigate to the android directory: `cd android`
+2. Run the build script: `./build_apk.sh`
+3. The APK will be created at `app/build/outputs/apk/debug/app-debug.apk`
+
+### Running the Android App
+
+1. Make sure the backend server is running (from the parent directory)
+2. Install the APK on your Android device or emulator
+3. Launch the app to access your iG26 personal account
+
 ## Usage
 
 1. Start both backend and frontend servers

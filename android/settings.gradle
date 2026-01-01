@@ -1,0 +1,6 @@
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories.set(listOf("https://maven.google.com", "https://jcenter.bintray.com", "https://repo1.maven.org/maven2"))
+}
+rootProject.name = "iG26 Personal Account"
+include ':app'
