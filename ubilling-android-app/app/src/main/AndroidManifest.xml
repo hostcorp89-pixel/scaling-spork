@@ -35,6 +35,12 @@
             android:label="Детали аккаунта"
             android:theme="@style/Theme.UbillingApp" />
 
+        <activity
+            android:name=".PaymentsHistoryActivity"
+            android:exported="false"
+            android:label="История платежей"
+            android:theme="@style/Theme.UbillingApp" />
+
         <!-- Firebase Messaging Service -->
         <service
             android:name=".services.MyFirebaseMessagingService"
