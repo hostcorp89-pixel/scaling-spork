@@ -18,7 +18,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var verifyCodeButton: Button
     private lateinit var phoneInputLayout: TextInputLayout
     private lateinit var smsCodeInputLayout: TextInputLayout
-    private lateinit var loginButton: Button
     private lateinit var logoutButton: Button
     private lateinit var paymentsButton: Button
     private lateinit var ticketsButton: Button
@@ -52,7 +51,6 @@ class MainActivity : AppCompatActivity() {
         verifyCodeButton = findViewById(R.id.verify_code_button)
         phoneInputLayout = findViewById(R.id.phone_input_layout)
         smsCodeInputLayout = findViewById(R.id.sms_code_input_layout)
-        loginButton = findViewById(R.id.login_button)
         logoutButton = findViewById(R.id.logout_button)
         paymentsButton = findViewById(R.id.payments_button)
         ticketsButton = findViewById(R.id.tickets_button)
@@ -93,12 +91,12 @@ class MainActivity : AppCompatActivity() {
         paymentsButton.setOnClickListener {
             if (isLoggedIn) {
                 val intent = Intent(this, PaymentsHistoryActivity::class.java)
-                // Pass the login and password from the current user data
+                // Pass the login from the current user data
                 val login = currentUserData?.login ?: ""
-                // We need to handle password storage properly after SMS authentication
-                // For now, we'll need to implement a way to store the password after authentication
-                // This would require backend changes to return the password after SMS authentication
-                val password = "" // This needs to be handled properly
+                // Get password from shared preferences if available
+                val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
+                val password = sharedPref.getString("password", "") ?: ""
+                
                 intent.putExtra("login", login)
                 intent.putExtra("password", password)
                 startActivity(intent)
@@ -184,13 +182,22 @@ class MainActivity : AppCompatActivity() {
         Thread {
             try {
                 // Use the new method that handles both authentication and user data fetching
-                val (success, userData) = ubillingApi.authenticateWithSmsAndFetchUserData(phoneNumber, smsCode)
+                val (success, userData, password) = ubillingApi.authenticateWithSmsAndFetchUserData(phoneNumber, smsCode)
                 
                 runOnUiThread {
                     showLoading(false)
                     if (success && userData != null) {
                         // Login successful - store user data and show main content
                         currentUserData = userData
+                        
+                        // Store login and password in shared preferences for other activities
+                        val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
+                        with(sharedPref.edit()) {
+                            putString("login", userData.login)
+                            putString("password", password) // This might be empty in current implementation
+                            apply()
+                        }
+                        
                         updateUIWithUserData(userData)
                         showMainContent()
                     } else {
@@ -255,6 +262,14 @@ class MainActivity : AppCompatActivity() {
         phoneInputLayout.visibility = View.VISIBLE
         sendCodeButton.visibility = View.VISIBLE
         
+        // Clear stored credentials
+        val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
+        with(sharedPref.edit()) {
+            remove("login")
+            remove("password")
+            apply()
+        }
+        
         isLoggedIn = false
         currentUserData = null
     }
@@ -262,10 +277,8 @@ class MainActivity : AppCompatActivity() {
     private fun showLoading(show: Boolean) {
         if (show) {
             progressBar.visibility = View.VISIBLE
-            loginButton.isEnabled = false
         } else {
             progressBar.visibility = View.GONE
-            loginButton.isEnabled = true
         }
     }
 }

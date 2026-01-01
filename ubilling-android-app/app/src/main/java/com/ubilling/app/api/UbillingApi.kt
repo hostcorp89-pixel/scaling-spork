@@ -256,19 +256,23 @@ class UbillingApi {
         }
     }
 
-    // Placeholder method to get user data after SMS authentication
-    // In a real implementation, you would need to handle session management differently
-    fun authenticateWithSmsAndFetchUserData(phoneNumber: String, smsCode: String): Pair<Boolean, UserData?> {
+    // Method to authenticate with SMS and return user credentials and data
+    fun authenticateWithSmsAndFetchUserData(phoneNumber: String, smsCode: String): Triple<Boolean, UserData?, String> {
         // First, verify the SMS code
         val authResult = verifySmsCode(phoneNumber, smsCode)
         
         if (authResult.success) {
             // After successful SMS authentication, get user data using session
             val userData = getUserDataAfterSmsAuth()
-            return Pair(userData != null, userData)
+            
+            // In the current implementation, we don't get the password from the SMS authentication
+            // For the app to work properly, we need to implement a way to get the password
+            // For now, we'll return an empty password string, but in a real implementation
+            // the backend should provide a session token or temporary password
+            return Triple(userData != null, userData, "") // Return success, userData, and empty password
         }
         
-        return Pair(false, null)
+        return Triple(false, null, "")
     }
 
     private fun formatPhoneNumber(phoneNumber: String): String {

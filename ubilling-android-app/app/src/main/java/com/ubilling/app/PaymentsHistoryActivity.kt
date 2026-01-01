@@ -64,8 +64,16 @@ class PaymentsHistoryActivity : AppCompatActivity() {
         ubillingApi = UbillingApi()
 
         // Get login and password from intent or shared preferences
+        // For SMS authentication, we might need to get credentials differently
         login = intent.getStringExtra("login") ?: ""
         password = intent.getStringExtra("password") ?: ""
+
+        // If login and password are not provided, try to get from shared preferences
+        if (login.isEmpty() || password.isEmpty()) {
+            val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
+            login = sharedPref.getString("login", "") ?: ""
+            password = sharedPref.getString("password", "") ?: ""
+        }
 
         if (login.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Ошибка аутентификации", Toast.LENGTH_SHORT).show()
@@ -115,19 +123,8 @@ class PaymentsHistoryActivity : AppCompatActivity() {
             xmlReader.parse(InputSource(StringReader(xmlString)))
             
             // Extract payments from the parsed data
-            val paymentNodes = handler.getParsedData().getElementsByTagName("payment")
-            for (i in 0 until paymentNodes.length) {
-                val paymentNode = paymentNodes.item(i)
-                val attributes = paymentNode.attributes
-                
-                val id = attributes.getNamedItem("id")?.nodeValue ?: ""
-                val date = attributes.getNamedItem("date")?.nodeValue ?: ""
-                val amount = attributes.getNamedItem("amount")?.nodeValue ?: ""
-                val method = attributes.getNamedItem("method")?.nodeValue ?: ""
-                val status = attributes.getNamedItem("status")?.nodeValue ?: ""
-                
-                payments.add(Payment(id, date, amount, method, status))
-            }
+            val parsedPayments = handler.getPayments()
+            payments.addAll(parsedPayments)
         } catch (e: Exception) {
             Log.e("PaymentsHistory", "Error parsing payments XML: ${e.message}")
             
@@ -174,27 +171,58 @@ class PaymentsHistoryActivity : AppCompatActivity() {
 }
 
 class PaymentSaxHandler : org.xml.sax.helpers.DefaultHandler() {
-    private val parsedData = mutableListOf<String>()
+    private val payments = mutableListOf<Payment>()
     private var currentElement = ""
-    private var currentContent = ""
+    private var currentId = ""
+    private var currentDate = ""
+    private var currentAmount = ""
+    private var currentMethod = ""
+    private var currentStatus = ""
+    private var tempContent = ""
 
     override fun startElement(uri: String?, localName: String?, qName: String?, attributes: org.xml.sax.Attributes?) {
-        currentElement = qName
+        currentElement = qName ?: ""
+        if (currentElement == "payment") {
+            // Initialize new payment attributes when starting a new payment element
+            currentId = ""
+            currentDate = ""
+            currentAmount = ""
+            currentMethod = ""
+            currentStatus = ""
+            
+            // Extract attributes if they exist
+            for (i in 0 until (attributes?.length ?: 0)) {
+                when (attributes?.getQName(i)) {
+                    "id" -> currentId = attributes?.getValue(i) ?: ""
+                    "date" -> currentDate = attributes?.getValue(i) ?: ""
+                    "amount" -> currentAmount = attributes?.getValue(i) ?: ""
+                    "method" -> currentMethod = attributes?.getValue(i) ?: ""
+                    "status" -> currentStatus = attributes?.getValue(i) ?: ""
+                }
+            }
+        }
     }
 
     override fun characters(ch: CharArray?, start: Int, length: Int) {
-        currentContent += String(ch!!, start, length)
+        if (ch != null) {
+            tempContent += String(ch, start, length)
+        }
     }
 
     override fun endElement(uri: String?, localName: String?, qName: String?) {
-        if (currentElement == "payment") {
-            parsedData.add(currentContent)
+        when (qName) {
+            "id" -> currentId = tempContent.trim()
+            "date" -> currentDate = tempContent.trim()
+            "amount" -> currentAmount = tempContent.trim()
+            "method" -> currentMethod = tempContent.trim()
+            "status" -> currentStatus = tempContent.trim()
+            "payment" -> {
+                // Add the completed payment to the list
+                payments.add(Payment(currentId, currentDate, currentAmount, currentMethod, currentStatus))
+            }
         }
-        currentContent = ""
+        tempContent = ""
     }
 
-    fun getParsedData(): org.w3c.dom.Document {
-        // This is a simplified implementation - in a real app you'd want to properly implement this
-        return org.w3c.dom.Document() // Placeholder
-    }
+    fun getPayments(): List<Payment> = payments
 }
