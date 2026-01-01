@@ -12,12 +12,11 @@ import com.ubilling.app.api.UserData
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var phoneInput: TextInputEditText
-    private lateinit var smsCodeInput: TextInputEditText
-    private lateinit var sendCodeButton: Button
-    private lateinit var verifyCodeButton: Button
-    private lateinit var phoneInputLayout: TextInputLayout
-    private lateinit var smsCodeInputLayout: TextInputLayout
+    private lateinit var loginInput: TextInputEditText
+    private lateinit var passwordInput: TextInputEditText
+    private lateinit var loginButton: Button
+    private lateinit var loginInputLayout: TextInputLayout
+    private lateinit var passwordInputLayout: TextInputLayout
     private lateinit var logoutButton: Button
     private lateinit var paymentsButton: Button
     private lateinit var ticketsButton: Button
@@ -45,12 +44,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun initViews() {
-        phoneInput = findViewById(R.id.phone_input)
-        smsCodeInput = findViewById(R.id.sms_code_input)
-        sendCodeButton = findViewById(R.id.send_code_button)
-        verifyCodeButton = findViewById(R.id.verify_code_button)
-        phoneInputLayout = findViewById(R.id.phone_input_layout)
-        smsCodeInputLayout = findViewById(R.id.sms_code_input_layout)
+        loginInput = findViewById(R.id.login_input)
+        passwordInput = findViewById(R.id.password_input)
+        loginButton = findViewById(R.id.login_button)
+        loginInputLayout = findViewById(R.id.login_input_layout)
+        passwordInputLayout = findViewById(R.id.password_input_layout)
         logoutButton = findViewById(R.id.logout_button)
         paymentsButton = findViewById(R.id.payments_button)
         ticketsButton = findViewById(R.id.tickets_button)
@@ -76,12 +74,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
-        sendCodeButton.setOnClickListener {
-            sendSmsCode()
-        }
-
-        verifyCodeButton.setOnClickListener {
-            verifySmsCode()
+        loginButton.setOnClickListener {
+            performLogin()
         }
 
         logoutButton.setOnClickListener {
@@ -124,91 +118,62 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun sendSmsCode() {
-        val phoneNumber = phoneInput.text.toString().trim()
 
-        if (phoneNumber.isEmpty()) {
-            Toast.makeText(this, "Пожалуйста, введите номер телефона", Toast.LENGTH_SHORT).show()
+
+
+
+    private fun performLogin() {
+        val login = loginInput.text.toString().trim()
+        val password = passwordInput.text.toString().trim()
+
+        if (login.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Пожалуйста, введите логин и пароль", Toast.LENGTH_SHORT).show()
             return
         }
 
         // Show progress bar
         showLoading(true)
 
-        // Perform sending SMS code in background thread
+        // Perform login in background thread
         Thread {
             try {
-                val result = ubillingApi.sendSmsCode(phoneNumber)
+                val isAuthenticated = ubillingApi.authenticateUser(login, password)
                 
-                runOnUiThread {
-                    showLoading(false)
-                    if (result.success) {
-                        Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
-                        
-                        // Show the SMS code input field and verify button
-                        smsCodeInputLayout.visibility = View.VISIBLE
-                        verifyCodeButton.visibility = View.VISIBLE
-                        
-                        // Hide the phone input and send code button
-                        phoneInputLayout.visibility = View.GONE
-                        sendCodeButton.visibility = View.GONE
-                    } else {
-                        Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
-                    }
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                runOnUiThread {
-                    showLoading(false)
-                    Toast.makeText(this, "Ошибка при отправке SMS: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }.start()
-    }
-
-    private fun verifySmsCode() {
-        val phoneNumber = phoneInput.text.toString().trim()
-        val smsCode = smsCodeInput.text.toString().trim()
-
-        if (smsCode.isEmpty()) {
-            Toast.makeText(this, "Пожалуйста, введите SMS код", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        // Show progress bar
-        showLoading(true)
-
-        // Perform verification in background thread
-        Thread {
-            try {
-                // Use the new method that handles both authentication and user data fetching
-                val (success, userData, password) = ubillingApi.authenticateWithSmsAndFetchUserData(phoneNumber, smsCode)
-                
-                runOnUiThread {
-                    showLoading(false)
-                    if (success && userData != null) {
-                        // Login successful - store user data and show main content
-                        currentUserData = userData
-                        
-                        // Store login and password in shared preferences for other activities
-                        val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
-                        with(sharedPref.edit()) {
-                            putString("login", userData.login)
-                            putString("password", password) // This might be empty in current implementation
-                            apply()
+                if (isAuthenticated) {
+                    // Get user data after successful authentication
+                    val userData = ubillingApi.getUserData(login, password)
+                    
+                    runOnUiThread {
+                        showLoading(false)
+                        if (userData != null) {
+                            // Login successful - store user data and show main content
+                            currentUserData = userData
+                            
+                            // Store login and password in shared preferences for other activities
+                            val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
+                            with(sharedPref.edit()) {
+                                putString("login", login)
+                                putString("password", password)
+                                apply()
+                            }
+                            
+                            updateUIWithUserData(userData)
+                            showMainContent()
+                        } else {
+                            Toast.makeText(this, "Ошибка получения данных пользователя", Toast.LENGTH_LONG).show()
                         }
-                        
-                        updateUIWithUserData(userData)
-                        showMainContent()
-                    } else {
-                        Toast.makeText(this, "Ошибка авторизации. Проверьте SMS код.", Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    runOnUiThread {
+                        showLoading(false)
+                        Toast.makeText(this, "Ошибка авторизации. Проверьте логин и пароль.", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
                 runOnUiThread {
                     showLoading(false)
-                    Toast.makeText(this, "Ошибка при проверке SMS кода: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Ошибка при авторизации: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
         }.start()
@@ -254,13 +219,9 @@ class MainActivity : AppCompatActivity() {
         loginLayout.visibility = View.VISIBLE
         mainContent.visibility = View.GONE
         
-        // Reset UI for SMS login flow
-        phoneInput.text?.clear()
-        smsCodeInput.text?.clear()
-        smsCodeInputLayout.visibility = View.GONE
-        verifyCodeButton.visibility = View.GONE
-        phoneInputLayout.visibility = View.VISIBLE
-        sendCodeButton.visibility = View.VISIBLE
+        // Reset UI for login flow
+        loginInput.text?.clear()
+        passwordInput.text?.clear()
         
         // Clear stored credentials
         val sharedPref = getSharedPreferences("ubilling_auth", android.content.Context.MODE_PRIVATE)
